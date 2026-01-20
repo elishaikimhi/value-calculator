@@ -1,0 +1,330 @@
+import React, { useState, useMemo } from 'react';
+import { 
+  Users, 
+  Home, 
+  Smartphone, 
+  ArrowRight, 
+  TrendingDown, 
+  ChevronRight,
+  Shield,
+  Wifi,
+  Zap,
+  DollarSign,
+  TrendingUp,
+  CreditCard,
+  PawPrint,
+  Key
+} from 'lucide-react';
+
+const App = () => {
+  // Input States
+  const [totalUnits, setTotalUnits] = useState(10000);
+  const [adoptionModule, setAdoptionModule] = useState(60); // N%
+  const [moveInVelocity, setMoveInVelocity] = useState(50); // 50% year duration
+  const [appAdoption, setAppAdoption] = useState(85); // 85%
+  const [proMoving, setProMoving] = useState(90); // 90%
+
+  // Solution Specific Conversions and Revenue
+  const [solutions, setSolutions] = useState([
+    { id: 'utility', name: 'Utility', rate: 70, revPerUnit: 0.75, icon: Zap, color: 'text-yellow-500' },
+    { id: 'insurance', name: 'Insurance', rate: 45, revPerUnit: 1.20, icon: Shield, color: 'text-blue-500' },
+    { id: 'internet', name: 'Internet', rate: 30, revPerUnit: 2.50, icon: Wifi, color: 'text-purple-500' },
+    { id: 'pet-services', name: 'Pet Services', rate: 15, revPerUnit: 1.50, icon: PawPrint, color: 'text-orange-500' },
+    { id: 'release', name: 'Release (Early Term)', rate: 10, revPerUnit: 5.00, icon: Key, color: 'text-rose-500' },
+  ]);
+
+  // Calculations
+  const calculations = useMemo(() => {
+    const moduleUnits = Math.round(totalUnits * (adoptionModule / 100));
+    const annualMoves = Math.round(moduleUnits * (moveInVelocity / 100));
+    const appUsers = Math.round(annualMoves * (appAdoption / 100));
+    const movingFunnel = Math.round(appUsers * (proMoving / 100));
+
+    let totalMonthlyRevenue = 0;
+
+    const solutionResults = solutions.map(s => {
+      const count = Math.round(movingFunnel * (s.rate / 100));
+      const monthlyRev = count * s.revPerUnit;
+      totalMonthlyRevenue += monthlyRev;
+      
+      return {
+        ...s,
+        count,
+        monthlyRev
+      };
+    });
+
+    return {
+      moduleUnits,
+      annualMoves,
+      appUsers,
+      movingFunnel,
+      solutionResults,
+      totalMonthlyRevenue,
+      totalAnnualRevenue: totalMonthlyRevenue * 12
+    };
+  }, [totalUnits, adoptionModule, moveInVelocity, appAdoption, proMoving, solutions]);
+
+  const updateSolutionRate = (id, newRate) => {
+    setSolutions(prev => prev.map(s => s.id === id ? { ...s, rate: parseInt(newRate) || 0 } : s));
+  };
+
+  const updateSolutionRev = (id, newRev) => {
+    setSolutions(prev => prev.map(s => s.id === id ? { ...s, revPerUnit: parseFloat(newRev) || 0 } : s));
+  };
+
+  const Stage = ({ label, value, percentage, subtext, icon: Icon, colorClass, isEditable, onEdit }) => (
+    <div className={`flex flex-col items-center text-center p-4 bg-white rounded-xl shadow-sm border ${isEditable ? 'border-blue-200 ring-2 ring-blue-50' : 'border-slate-100'} flex-1 min-w-[180px]`}>
+      <div className={`p-3 rounded-full mb-3 ${colorClass} bg-opacity-10`}>
+        <Icon className={`w-6 h-6 ${colorClass}`} />
+      </div>
+      {isEditable ? (
+        <div className="flex flex-col items-center">
+          <input 
+            type="number"
+            value={value}
+            onChange={(e) => onEdit(parseInt(e.target.value) || 0)}
+            className="text-2xl font-bold text-blue-600 bg-transparent border-b border-blue-200 focus:border-blue-500 focus:outline-none text-center w-full max-w-[140px]"
+          />
+          <div className="text-[10px] text-blue-400 font-bold mt-1 uppercase">Editable Base</div>
+        </div>
+      ) : (
+        <div className="text-2xl font-bold text-slate-800">{value.toLocaleString()}</div>
+      )}
+      <div className="text-sm font-semibold text-slate-500 uppercase tracking-wider mt-1">{label}</div>
+      {percentage !== null && (
+        <div className="mt-1 flex items-center text-xs text-blue-600 font-medium bg-blue-50 px-2 py-0.5 rounded-full">
+          <TrendingDown className="w-3 h-3 mr-1" />
+          {percentage}% of prev
+        </div>
+      )}
+      <div className="text-[10px] text-slate-400 mt-2 italic">{subtext}</div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Venn Move-In Funnel</h1>
+            <p className="text-slate-500">Project conversion, MRR, and ARR across your portfolio</p>
+          </div>
+          
+          <div className="flex gap-3">
+            <div className="bg-white px-5 py-3 rounded-xl shadow-sm border border-slate-200">
+              <label className="block text-[10px] font-bold text-slate-400 mb-0.5 uppercase tracking-wider">Total MRR</label>
+              <div className="text-xl font-black text-slate-800 tracking-tight">
+                ${Math.round(calculations.totalMonthlyRevenue).toLocaleString()}
+              </div>
+            </div>
+            <div className="bg-emerald-600 px-5 py-3 rounded-xl shadow-lg text-white">
+              <label className="block text-[10px] font-bold opacity-80 mb-0.5 uppercase tracking-wider">Total ARR</label>
+              <div className="text-xl font-black tracking-tight">
+                ${Math.round(calculations.totalAnnualRevenue).toLocaleString()}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Global Controls */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          {[
+            { label: 'Module Adoption', val: adoptionModule, set: setAdoptionModule, suffix: '%' },
+            { label: 'Annual Turnover', val: moveInVelocity, set: setMoveInVelocity, suffix: '%' },
+            { label: 'App Adoption', val: appAdoption, set: setAppAdoption, suffix: '%' },
+            { label: 'Pro-Moving Flow', val: proMoving, set: setProMoving, suffix: '%' },
+          ].map((ctrl, i) => (
+            <div key={i} className="bg-white p-4 rounded-lg border border-slate-200">
+              <label className="block text-xs font-bold text-slate-500 mb-2">{ctrl.label}</label>
+              <div className="flex items-center gap-2">
+                <input 
+                  type="range" 
+                  min="0" max="100" 
+                  value={ctrl.val} 
+                  onChange={(e) => ctrl.set(e.target.value)}
+                  className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                />
+                <span className="text-sm font-bold w-10 text-right">{ctrl.val}{ctrl.suffix}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Main Flow Visualization */}
+        <div className="relative mb-12">
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 lg:gap-2">
+            <Stage 
+              label="Market Units" 
+              value={totalUnits} 
+              isEditable={true}
+              onEdit={setTotalUnits}
+              percentage={null} 
+              subtext="Total potential portfolio"
+              icon={Users}
+              colorClass="text-blue-600"
+            />
+            
+            <div className="hidden lg:flex items-center justify-center text-slate-300"><ChevronRight /></div>
+            
+            <Stage 
+              label="Module Units" 
+              value={calculations.moduleUnits} 
+              percentage={adoptionModule} 
+              subtext="Units using Venn Move-in"
+              icon={Home}
+              colorClass="text-slate-500"
+            />
+
+            <div className="hidden lg:flex items-center justify-center text-slate-300"><ChevronRight /></div>
+
+            <Stage 
+              label="Annual Moves" 
+              value={calculations.annualMoves} 
+              percentage={moveInVelocity} 
+              subtext="Moving in next 12mo"
+              icon={Zap}
+              colorClass="text-indigo-500"
+            />
+
+            <div className="hidden lg:flex items-center justify-center text-slate-300"><ChevronRight /></div>
+
+            <Stage 
+              label="App Users" 
+              value={calculations.appUsers} 
+              percentage={appAdoption} 
+              subtext="Onboarded to the app"
+              icon={Smartphone}
+              colorClass="text-purple-500"
+            />
+
+            <div className="hidden lg:flex items-center justify-center text-slate-300"><ChevronRight /></div>
+
+            <Stage 
+              label="Final Funnel" 
+              value={calculations.movingFunnel} 
+              percentage={proMoving} 
+              subtext="Qualified move-in leads"
+              icon={ArrowRight}
+              colorClass="text-emerald-500"
+            />
+          </div>
+        </div>
+
+        {/* Solutions Grid */}
+        <div className="mt-8">
+          <div className="flex items-center justify-between mb-4 px-1">
+            <h2 className="text-xl font-bold text-slate-800">Individual Solution Performance</h2>
+            <div className="flex items-center gap-2 text-sm text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+              {calculations.movingFunnel.toLocaleString()} Qualified Leads
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+            {calculations.solutionResults.map((solution) => (
+              <div key={solution.id} className="bg-white rounded-2xl p-6 shadow-md border border-slate-100 flex flex-col group hover:shadow-lg transition-shadow">
+                <div className="flex justify-between items-start mb-4">
+                  <div className={`p-3 rounded-xl ${solution.color} bg-opacity-10 group-hover:scale-110 transition-transform`}>
+                    <solution.icon className="w-6 h-6" />
+                  </div>
+                  <div className="text-right">
+                    <span className="text-2xl font-black text-slate-800">{solution.count.toLocaleString()}</span>
+                    <p className="text-[10px] text-slate-400 uppercase font-bold tracking-tighter">Conversions</p>
+                  </div>
+                </div>
+                
+                <h3 className="text-lg font-bold text-slate-700 mb-4 h-12 leading-tight">{solution.name}</h3>
+
+                {/* Rev Control */}
+                <div className="mb-4 bg-slate-50 p-3 rounded-lg border border-slate-100">
+                  <label className="flex items-center text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">
+                    <DollarSign className="w-3 h-3 mr-0.5" /> Rev / Unit / Mo
+                  </label>
+                  <div className="flex items-center">
+                    <span className="text-slate-400 font-medium mr-1">$</span>
+                    <input 
+                      type="number" 
+                      step="0.05"
+                      value={solution.revPerUnit}
+                      onChange={(e) => updateSolutionRev(solution.id, e.target.value)}
+                      className="bg-transparent font-bold text-slate-700 w-full focus:outline-none"
+                    />
+                  </div>
+                </div>
+                
+                <div className="space-y-4 mb-6">
+                  <div>
+                    <div className="flex justify-between text-xs font-bold mb-2">
+                      <span className="text-slate-400 uppercase">Conversion</span>
+                      <span className="text-blue-600 font-black">{solution.rate}%</span>
+                    </div>
+                    <input 
+                      type="range" 
+                      min="0" max="100" 
+                      value={solution.rate} 
+                      onChange={(e) => updateSolutionRate(solution.id, e.target.value)}
+                      className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-current"
+                      style={{ color: solution.color.replace('text-', '') }}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-auto space-y-2">
+                  <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 flex justify-between items-center">
+                    <div className="flex-1">
+                      <div className="text-[9px] font-bold text-slate-400 uppercase">MRR</div>
+                      <div className="text-lg font-bold text-slate-700 leading-none">${Math.round(solution.monthlyRev).toLocaleString()}</div>
+                    </div>
+                    <div className="text-right flex-1 border-l border-slate-200 pl-3">
+                      <div className="text-[9px] font-bold text-slate-400 uppercase">ARR</div>
+                      <div className="text-lg font-bold text-emerald-600 leading-none">${Math.round(solution.monthlyRev * 12).toLocaleString()}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Financial Summary */}
+        <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-1 p-6 bg-slate-900 rounded-2xl text-slate-300 shadow-xl border-t-4 border-emerald-500">
+            <div className="flex items-center gap-2 mb-4">
+              <CreditCard className="w-5 h-5 text-emerald-400" />
+              <h4 className="font-bold text-white uppercase tracking-wider text-sm">Revenue Projection</h4>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <div className="text-[10px] text-slate-500 font-bold uppercase">Estimated Annual Run Rate</div>
+                <div className="text-3xl font-black text-white">${Math.round(calculations.totalAnnualRevenue).toLocaleString()}</div>
+              </div>
+              <div>
+                <div className="text-[10px] text-slate-500 font-bold uppercase">Estimated Monthly Run Rate</div>
+                <div className="text-xl font-bold text-emerald-400">${Math.round(calculations.totalMonthlyRevenue).toLocaleString()}</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-2 p-6 bg-white rounded-2xl border border-slate-200 flex flex-col md:flex-row items-center justify-around gap-8">
+            <div className="text-center">
+              <div className="text-[10px] font-bold text-slate-400 uppercase mb-1 tracking-widest">Portfolio ARPU (Monthly)</div>
+              <div className="text-3xl font-black text-slate-800">${(calculations.totalMonthlyRevenue / totalUnits).toFixed(2)}</div>
+              <div className="text-[10px] text-slate-400 mt-1">Spread across all {totalUnits.toLocaleString()} units</div>
+            </div>
+            
+            <div className="hidden md:block h-16 w-px bg-slate-100"></div>
+            
+            <div className="text-center">
+              <div className="text-[10px] font-bold text-slate-400 uppercase mb-1 tracking-widest">Converted Lead ARPU (Annual)</div>
+              <div className="text-3xl font-black text-blue-600">${(calculations.totalAnnualRevenue / calculations.movingFunnel).toFixed(2)}</div>
+              <div className="text-[10px] text-slate-400 mt-1">Value per qualified lead per year</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
