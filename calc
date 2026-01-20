@@ -16,6 +16,36 @@ import {
   Key
 } from 'lucide-react';
 
+// Moving the Stage component outside App to prevent re-mounting and focus loss
+const Stage = ({ label, value, percentage, subtext, icon: Icon, colorClass, isEditable, onEdit }) => (
+  <div className={`flex flex-col items-center text-center p-4 bg-white rounded-xl shadow-sm border ${isEditable ? 'border-blue-200 ring-2 ring-blue-50' : 'border-slate-100'} flex-1 min-w-[180px]`}>
+    <div className={`p-3 rounded-full mb-3 ${colorClass} bg-opacity-10`}>
+      <Icon className={`w-6 h-6 ${colorClass}`} />
+    </div>
+    {isEditable ? (
+      <div className="flex flex-col items-center">
+        <input 
+          type="number"
+          value={value}
+          onChange={(e) => onEdit(parseInt(e.target.value) || 0)}
+          className="text-2xl font-bold text-blue-600 bg-transparent border-b border-blue-200 focus:border-blue-500 focus:outline-none text-center w-full max-w-[140px]"
+        />
+        <div className="text-[10px] text-blue-400 font-bold mt-1 uppercase">Editable Base</div>
+      </div>
+    ) : (
+      <div className="text-2xl font-bold text-slate-800">{value.toLocaleString()}</div>
+    )}
+    <div className="text-sm font-semibold text-slate-500 uppercase tracking-wider mt-1">{label}</div>
+    {percentage !== null && (
+      <div className="mt-1 flex items-center text-xs text-blue-600 font-medium bg-blue-50 px-2 py-0.5 rounded-full">
+        <TrendingDown className="w-3 h-3 mr-1" />
+        {percentage}% of prev
+      </div>
+    )}
+    <div className="text-[10px] text-slate-400 mt-2 italic">{subtext}</div>
+  </div>
+);
+
 const App = () => {
   // Input States
   const [totalUnits, setTotalUnits] = useState(10000);
@@ -72,35 +102,6 @@ const App = () => {
   const updateSolutionRev = (id, newRev) => {
     setSolutions(prev => prev.map(s => s.id === id ? { ...s, revPerUnit: parseFloat(newRev) || 0 } : s));
   };
-
-  const Stage = ({ label, value, percentage, subtext, icon: Icon, colorClass, isEditable, onEdit }) => (
-    <div className={`flex flex-col items-center text-center p-4 bg-white rounded-xl shadow-sm border ${isEditable ? 'border-blue-200 ring-2 ring-blue-50' : 'border-slate-100'} flex-1 min-w-[180px]`}>
-      <div className={`p-3 rounded-full mb-3 ${colorClass} bg-opacity-10`}>
-        <Icon className={`w-6 h-6 ${colorClass}`} />
-      </div>
-      {isEditable ? (
-        <div className="flex flex-col items-center">
-          <input 
-            type="number"
-            value={value}
-            onChange={(e) => onEdit(parseInt(e.target.value) || 0)}
-            className="text-2xl font-bold text-blue-600 bg-transparent border-b border-blue-200 focus:border-blue-500 focus:outline-none text-center w-full max-w-[140px]"
-          />
-          <div className="text-[10px] text-blue-400 font-bold mt-1 uppercase">Editable Base</div>
-        </div>
-      ) : (
-        <div className="text-2xl font-bold text-slate-800">{value.toLocaleString()}</div>
-      )}
-      <div className="text-sm font-semibold text-slate-500 uppercase tracking-wider mt-1">{label}</div>
-      {percentage !== null && (
-        <div className="mt-1 flex items-center text-xs text-blue-600 font-medium bg-blue-50 px-2 py-0.5 rounded-full">
-          <TrendingDown className="w-3 h-3 mr-1" />
-          {percentage}% of prev
-        </div>
-      )}
-      <div className="text-[10px] text-slate-400 mt-2 italic">{subtext}</div>
-    </div>
-  );
 
   return (
     <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans">
